@@ -1,0 +1,452 @@
+%% -*- coding: utf-8 -*-
+\documentclass[12pt,a4paper]{scrartcl} 
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{indentfirst}
+\usepackage{misccorr}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\geometry{left=2cm, right=2cm, top=2cm, bottom=2cm}
+
+% Настройки для листинга кода
+\lstset{
+    language=Python,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!40!black},
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny,
+    numbersep=5pt,
+    frame=single,
+    captionpos=b
+}
+
+\begin{document}
+
+% ===================== ТИТУЛЬНЫЙ ЛИСТ =====================
+\begin{titlepage}
+    \begin{center}
+        \large
+        МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ
+        
+        Федеральное государственное бюджетное образовательное учреждение высшего образования
+        
+        \textbf{АДЫГЕЙСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ}
+        \vspace{0.25cm}
+        
+        НОК "Институт точных наук и цифровых технологий"
+        
+        Кафедра автоматизированных систем обработки информации и управления
+        \vfill
+        
+        \vfill
+        
+        \textsc{Отчет по практике}\\[5mm]
+        
+        {\LARGE \textbf{Программная реализация численных методов}}\\[3mm]
+        {\Large Решение нелинейных уравнений и расчёт электрической цепи}
+        \bigskip
+        
+        1 курс, группа 1ИВТ
+    \end{center}
+    \vfill
+    
+    \newlength{\ML}
+    \settowidth{\ML}{«\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}}}
+    \hfill\begin{minipage}{0.5\textwidth}
+        Выполнил:\\
+        \underline{\hspace{\ML}} И.\,К.~Женетль\\
+        «\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}} 2026 г.
+    \end{minipage}%
+    \bigskip
+    
+    \hfill\begin{minipage}{0.5\textwidth}
+        Руководитель:\\
+        \underline{\hspace{\ML}} С.\,В.~Теплоухов\\
+        «\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}} 2026 г.
+    \end{minipage}%
+    \vfill
+    
+    \begin{center}
+        Майкоп, 2026 г.
+    \end{center}
+\end{titlepage}
+
+% ===================== ВВЕДЕНИЕ =====================
+\section{Введение}
+
+\subsection*{Задание 1. Методы решения нелинейных уравнений}
+
+Решить уравнение \( f(x) = 0 \) с точностью до 0,01:
+
+\[
+\bullet \text{ Вариант 24: } \frac{1}{1+x^2} - 0.5e^x = 0
+\]
+
+\begin{itemize}
+    \item Методом простой итерации
+    \item Методом Ньютона
+\end{itemize}
+
+\subsection*{Задание 2. Расчёт электрической цепи}
+
+Для электрической цепи (задача 2.3) найти силу тока в каждой ветви, если:
+
+\begin{itemize}
+    \item ЭДС источников: \( \xi_1 = 1 \) В, \( \xi_2 = 3 \) В, \( \xi_3 = 5 \) В
+    \item Сопротивления: \( R_1 = 2 \) Ом, \( R_2 = 4 \) Ом, \( R_3 = 2 \) Ом
+    \item Внутренними сопротивлениями источников пренебречь
+\end{itemize}
+
+\newpage
+
+% ===================== ХОД РАБОТЫ =====================
+\section{Ход работы}
+
+\subsection{Задание 1. Решение нелинейного уравнения}
+
+\subsubsection{Отделение корней}
+
+Исследуем функцию \( f(x) = \frac{1}{1+x^2} - 0.5e^x \) на промежутке \( [0, 1] \):
+
+\[
+\begin{aligned}
+f(0) &= 1 - 0.5 = 0.5 > 0 \\
+f(1) &= 0.5 - 0.5e \approx -0.859 < 0
+\end{aligned}
+\]
+
+Производная функции:
+\[
+f'(x) = -\frac{2x}{(1+x^2)^2} - 0.5e^x < 0 \quad \text{при } x > 0
+\]
+
+Следовательно, функция монотонно убывает и имеет единственный корень на интервале \( (0, 1) \).
+
+Для более точной локализации корня найдём значения функции в точках:
+
+\[
+\begin{aligned}
+f(0.4) &= \frac{1}{1+0.16} - 0.5e^{0.4} = 0.8621 - 0.7459 = 0.1162 > 0 \\
+f(0.5) &= \frac{1}{1.25} - 0.5e^{0.5} = 0.8000 - 0.8244 = -0.0244 < 0
+\end{aligned}
+\]
+
+Таким образом, корень находится на интервале \( (0.4; 0.5) \). Принимаем начальное приближение \( x_0 = 0.5 \).
+
+\subsubsection{Метод простой итерации}
+
+Приведём уравнение к виду \( x = \varphi(x) \):
+
+\[
+x = \varphi(x) = \ln 2 - \ln(1+x^2)
+\]
+
+Проверим условие сходимости:
+
+\[
+\varphi'(x) = -\frac{2x}{1+x^2}, \quad |\varphi'(x)| < 1 \text{ при } x > 0
+\]
+
+Итерационная формула:
+
+\[
+x_{n+1} = \varphi(x_n), \quad x_0 = 0.5
+\]
+
+\textbf{Результаты итераций:}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{№} & \textbf{\( x_n \)} & \textbf{\( \varphi(x_n) \)} & \textbf{\( |x_{n+1} - x_n| \)} \\
+        \hline
+        0 & 0.500000 & 0.488100 & 0.011900 \\
+        1 & 0.488100 & 0.484900 & 0.003200 \\
+        2 & 0.484900 & 0.483800 & 0.001100 \\
+        3 & 0.483800 & 0.483400 & 0.000400 \\
+        4 & 0.483400 & 0.483200 & 0.000200 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Метод Ньютона (касательных)}
+
+Формула метода Ньютона:
+
+\[
+x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}
+\]
+
+где
+
+\[
+f'(x) = -\frac{2x}{(1+x^2)^2} - 0.5e^x
+\]
+
+\textbf{Результаты итераций:}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{№} & \textbf{\( x_n \)} & \textbf{\( f(x_n) \)} & \textbf{\( f'(x_n) \)} & \textbf{\( x_{n+1} \)} \\
+        \hline
+        0 & 0.500000 & -0.024360 & -1.424360 & 0.482900 \\
+        1 & 0.482900 & -0.000200 & -1.436200 & 0.482800 \\
+        2 & 0.482800 & -0.000001 & -1.436400 & 0.482800 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Программная реализация}
+
+\begin{lstlisting}[caption=Программа для решения нелинейного уравнения]
+import math
+
+eps = 0.01
+
+def f(x):
+    return 1/(1 + x**2) - 0.5 * math.exp(x)
+
+def df(x):
+    return -2*x/(1 + x**2)**2 - 0.5 * math.exp(x)
+
+def phi(x):
+    return math.log(2) - math.log(1 + x**2)
+
+def simple_iteration(x0, eps):
+    x = x0
+    iteration = 0
+    while True:
+        x_new = phi(x)
+        iteration += 1
+        if abs(x_new - x) < eps:
+            return x_new, iteration
+        x = x_new
+
+def newton(x0, eps):
+    x = x0
+    iteration = 0
+    while True:
+        x_new = x - f(x) / df(x)
+        iteration += 1
+        if abs(x_new - x) < eps:
+            return x_new, iteration
+        x = x_new
+
+# Начальное приближение
+x0 = 0.5
+
+print("Метод простой итерации:")
+root1, iter1 = simple_iteration(x0, eps)
+print(f"x = {root1:.4f}, итераций: {iter1}")
+
+print("\nМетод Ньютона:")
+root2, iter2 = newton(x0, eps)
+print(f"x = {root2:.4f}, итераций: {iter2}")
+
+print("\nПроверка:")
+print(f"f({root1:.4f}) = {f(root1):.6f}")
+print(f"f({root2:.4f}) = {f(root2):.6f}")
+\end{lstlisting}
+
+\newpage
+
+\subsection{Задание 2. Расчёт электрической цепи (задача 2.3)}
+
+\subsubsection{Составление системы уравнений}
+
+По первому закону Кирхгофа для верхнего узла:
+
+\[
+I_1 + I_2 + I_3 = 0
+\]
+
+По второму закону Кирхгофа для контуров:
+
+\[
+\begin{aligned}
+\xi_1 - \xi_2 &= I_1 R_1 - I_2 R_2 \\
+\xi_2 - \xi_3 &= I_2 R_2 - I_3 R_3
+\end{aligned}
+\]
+
+Подставляя числовые значения, получаем систему:
+
+\[
+\begin{cases}
+I_1 + I_2 + I_3 = 0 \\
+2I_1 - 4I_2 = -2 \\
+4I_2 - 2I_3 = -2
+\end{cases}
+\]
+
+\subsubsection{Решение методом Гаусса}
+
+Расширенная матрица:
+
+\[
+\begin{pmatrix}
+1 & 1 & 1 & | & 0 \\
+2 & -4 & 0 & | & -2 \\
+0 & 4 & -2 & | & -2
+\end{pmatrix}
+\]
+
+Прямой ход (приведение к треугольному виду):
+
+1. Вычитаем из второй строки первую, умноженную на 2:
+
+\[
+\begin{pmatrix}
+1 & 1 & 1 & | & 0 \\
+0 & -6 & -2 & | & -2 \\
+0 & 4 & -2 & | & -2
+\end{pmatrix}
+\]
+
+2. Меняем местами вторую и третью строки:
+
+\[
+\begin{pmatrix}
+1 & 1 & 1 & | & 0 \\
+0 & 4 & -2 & | & -2 \\
+0 & -6 & -2 & | & -2
+\end{pmatrix}
+\]
+
+3. К третьей строке прибавляем вторую, умноженную на 1.5:
+
+\[
+\begin{pmatrix}
+1 & 1 & 1 & | & 0 \\
+0 & 4 & -2 & | & -2 \\
+0 & 0 & -5 & | & -5
+\end{pmatrix}
+\]
+
+Обратный ход:
+
+\[
+\begin{aligned}
+-5I_3 &= -5 \Rightarrow I_3 = 1 \text{ A} \\
+4I_2 - 2 \cdot 1 &= -2 \Rightarrow 4I_2 = 0 \Rightarrow I_2 = 0 \text{ A} \\
+I_1 + 0 + 1 &= 0 \Rightarrow I_1 = -1 \text{ A}
+\end{aligned}
+\]
+
+\textbf{Результат:}
+\[
+I_1 = -1 \text{ A}, \quad I_2 = 0 \text{ A}, \quad I_3 = 1 \text{ A}
+\]
+
+Знак "минус" означает, что реальное направление тока \( I_1 \) противоположно выбранному.
+
+\subsubsection{Программная реализация}
+
+\begin{lstlisting}[caption=Программа для расчёта электрической цепи]
+import numpy as np
+
+# Исходные данные
+xi1, xi2, xi3 = 1, 3, 5
+R1, R2, R3 = 2, 4, 2
+
+print("="*60)
+print("РАСЧЁТ ЭЛЕКТРИЧЕСКОЙ ЦЕПИ (ЗАДАЧА 2.3)")
+print("="*60)
+
+# Система уравнений
+A = np.array([
+    [1, 1, 1],
+    [R1, -R2, 0],
+    [0, R2, -R3]
+], dtype=np.float64)
+
+B = np.array([0, xi1 - xi2, xi2 - xi3], dtype=np.float64)
+
+print("Система уравнений:")
+print("I1 + I2 + I3 = 0")
+print(f"{R1}·I1 - {R2}·I2 = {xi1 - xi2}")
+print(f"{R2}·I2 - {R3}·I3 = {xi2 - xi3}")
+print()
+
+# Решение с использованием встроенной функции (наиболее точное)
+I = np.linalg.solve(A, B)
+
+print("РЕЗУЛЬТАТЫ:")
+print("-"*60)
+print(f"I1 = {I[0]:.10f} A")
+print(f"I2 = {I[1]:.10f} A")
+print(f"I3 = {I[2]:.10f} A")
+print()
+
+print("ПРОВЕРКА:")
+print("-"*60)
+# Проверка решения
+residual = np.dot(A, I) - B
+for i in range(3):
+    status = "✓" if abs(residual[i]) < 1e-9 else "✗"
+    print(f"Уравнение {i+1}: {np.dot(A[i], I):.10f} (должно быть {B[i]:.2f}) | невязка: {residual[i]:.2e} {status}")
+
+print("-"*60)
+print("\nИнтерпретация:")
+print(f"I1 = {I[0]:.4f} А → {'по направлению' if I[0] > 0 else 'против направления' if I[0] < 0 else 'ноль'}")
+print(f"I2 = {I[1]:.4f} А → {'по направлению' if I[1] > 0 else 'против направления' if I[1] < 0 else 'ноль'}")
+print(f"I3 = {I[2]:.4f} А → {'по направлению' if I[2] > 0 else 'против направления' if I[2] < 0 else 'ноль'}")
+print("="*60)\end{lstlisting}
+
+\newpage
+
+% ===================== РЕЗУЛЬТАТЫ РАБОТЫ =====================
+\section{Результаты работы}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{graph.png}
+    \caption{График функции \( f(x) = \frac{1}{1+x^2} - 0.5e^x \)}
+    \label{fig:graph}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{screenshot1.png}
+    \caption{Результат работы программы для нелинейного уравнения}
+    \label{fig:screenshot1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{screenshot2.png}
+    \caption{Результат работы программы для электрической цепи}
+    \label{fig:screenshot2}
+\end{figure}
+
+\newpage
+
+
+% ===================== СПИСОК ЛИТЕРАТУРЫ =====================
+\begin{thebibliography}{5}
+    \bibitem{Bahvalov} Бахвалов Н.С., Жидков Н.П., Кобельков Г.М. Численные методы. — Москва: Наука, 2000. — 630 с.
+    
+    \bibitem{Samarsky} Самарский А.А., Гулин А.В. Численные методы. — Москва: Наука, 1989. — 432 с.
+    
+    \bibitem{Vetrova} Ветрова В.Т. Сборник физических задач по общему курсу высшей математики. — Минск: Вышэйшая школа, 1997. — 202 с.
+    
+    \bibitem{Python} Ван Россум Г., Дрейк Ф.Л. Язык программирования Python. — Москва: Вильямс, 2021. — 432 с.
+    
+    \bibitem{Lvovsky} Львовский С.М. Набор и вёрстка в системе \LaTeX. — 3-е издание, исправленное и дополненное, 2003 г.
+\end{thebibliography}
+
+\end{document}
